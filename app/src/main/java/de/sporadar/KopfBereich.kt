@@ -1,6 +1,7 @@
 package de.sporadar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -174,7 +175,10 @@ fun KopfBereich(
                     Text(
                         "✕",
                         color = Farben.SchriftGedimmt,
-                        fontSize = 17.sp
+                        fontSize = 17.sp,
+                        modifier = Modifier
+                            .clickable { suche = "" }
+                            .padding(horizontal = 6.dp)
                     )
                 }
             }

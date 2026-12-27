@@ -108,8 +108,7 @@ class SporadarViewModel(
         Map<String, Long> =
         leseIds("gbif_taxon_keys")
 
-    private val aufgegeben =
-        HashSet<String>()
+    
 
     private val idSperre =
         Mutex()
@@ -245,7 +244,7 @@ class SporadarViewModel(
                 }
 
         return buildString {
-            append("v2")
+            append("v3")
             append("|inat:")
             append(inatText)
             append("|gbif:")
@@ -1089,9 +1088,7 @@ class SporadarViewModel(
                             aktiv.filter {
                                 !taxonIds.containsKey(
                                     it.id
-                                ) &&
-                                    it.id !in
-                                    aufgegeben
+                                ) 
                             }
 
                         if (
@@ -1118,20 +1115,7 @@ class SporadarViewModel(
                                 )
                             }
 
-                            for (
-                                art in
-                                    fehlendInat
-                            ) {
-                                if (
-                                    !gefunden.containsKey(
-                                        art.id
-                                    )
-                                ) {
-                                    aufgegeben.add(
-                                        art.id
-                                    )
-                                }
-                            }
+                            
                         }
 
                         val fehlendGbif =
@@ -1233,9 +1217,6 @@ class SporadarViewModel(
                         return@launch
                     }
 
-                    aktuellerLadeSchluessel =
-                        schluessel
-
                     val cache =
                         cachedFunde(
                             schluessel
@@ -1244,8 +1225,10 @@ class SporadarViewModel(
                     if (
                         cache != null
                     ) {
-                        funde =
-                            cache
+                        aktuellerLadeSchluessel =
+                            schluessel
+
+                        funde = cache
 
                         gewaehlteFundId =
                             null
@@ -1263,55 +1246,26 @@ class SporadarViewModel(
                     meldung =
                         "Funde werden aus mehreren Datenquellen geladen …"
 
+                    var inatFehler = inatIds.isEmpty()
+                    var gbifFehler = gbifIds.isEmpty()
+
                     val inatFunde =
                         try {
-                            Inat.funde(
-                                ids =
-                                    inatIds,
-                                sued =
-                                    sued,
-                                nord =
-                                    nord,
-                                west =
-                                    west,
-                                ost =
-                                    ost,
-                                ab =
-                                    ab
-                            )
-                        } catch (
-                            e: CancellationException
-                        ) {
+                            Inat.funde(inatIds, sued, nord, west, ost, ab)
+                        } catch (e: CancellationException) {
                             throw e
-                        } catch (
-                            e: Exception
-                        ) {
+                        } catch (e: Exception) {
+                            inatFehler = true
                             emptyList()
                         }
 
                     val gbifFunde =
                         try {
-                            Gbif.funde(
-                                ids =
-                                    gbifIds,
-                                sued =
-                                    sued,
-                                nord =
-                                    nord,
-                                west =
-                                    west,
-                                ost =
-                                    ost,
-                                ab =
-                                    ab
-                            )
-                        } catch (
-                            e: CancellationException
-                        ) {
+                            Gbif.funde(gbifIds, sued, nord, west, ost, ab)
+                        } catch (e: CancellationException) {
                             throw e
-                        } catch (
-                            e: Exception
-                        ) {
+                        } catch (e: Exception) {
+                            gbifFehler = true
                             emptyList()
                         }
 
@@ -1321,25 +1275,35 @@ class SporadarViewModel(
                                 gbifFunde
                         )
 
-                    speichereFunde(
-                        schluessel,
-                        neu
-                    )
+                    gewaehlteFundId = null
 
-                    funde =
-                        neu
+                    if (inatFehler && gbifFehler) {
+                        // Ein Ausfall darf den Speicher nicht mit "keine Funde" ueberschreiben.
+                        val gespeichert = cachedFunde(schluessel, allowStale = true)
+                        funde = gespeichert ?: emptyList()
+                        meldung =
+                            if (gespeichert != null) {
+                                "Offline: gespeicherte Funde werden angezeigt"
+                            } else {
+                                "Keine Verbindung. Verschiebe die Karte, um es erneut zu versuchen."
+                            }
+                        return@launch
+                    }
 
-                    gewaehlteFundId =
-                        null
+                    funde = neu
 
-                    meldung =
-                        if (
-                            neu.isEmpty()
-                        ) {
-                            "Keine Funde in diesem Ausschnitt und Zeitraum"
-                        } else {
-                            "${neu.size} Fundnachweise aus mehreren Datenquellen"
-                        }
+                    if (inatFehler || gbifFehler) {
+                        meldung = "Eine Datenquelle antwortet nicht, die Liste ist unvollständig"
+                    } else {
+                        aktuellerLadeSchluessel = schluessel
+                        speichereFunde(schluessel, neu)
+                        meldung =
+                            if (neu.isEmpty()) {
+                                "Keine Funde in diesem Ausschnitt und Zeitraum"
+                            } else {
+                                "${neu.size} Fundnachweise aus mehreren Datenquellen"
+                            }
+                    }
                 } catch (
                     e: CancellationException
                 ) {
@@ -1347,33 +1311,8 @@ class SporadarViewModel(
                 } catch (
                     e: Exception
                 ) {
-                    val offlineFunde =
-                        cachedFunde(
-                            schluessel =
-                                aktuellerLadeSchluessel
-                                    ?: "",
-                            allowStale =
-                                true
-                        )
-
-                    if (
-                        offlineFunde != null
-                    ) {
-                        funde =
-                            offlineFunde
-
-                        gewaehlteFundId =
-                            null
-
-                        meldung =
-                            "Offline: gespeicherte Funde werden angezeigt"
-                    } else {
-                        funde =
-                            emptyList()
-
-                        meldung =
-                            "Keine Verbindung · noch keine Funde gespeichert"
-                    }
+                    funde = emptyList()
+                    meldung = "Funde konnten nicht geladen werden"
                 } finally {
                     if (
                         nr ==
@@ -1416,6 +1355,8 @@ class SporadarViewModel(
                 schluessel
             )
 
+        wetterJob?.cancel()
+
         if (
             cache != null
         ) {
@@ -1427,8 +1368,6 @@ class SporadarViewModel(
 
             return
         }
-
-        wetterJob?.cancel()
 
         wetterPos =
             lat to lng

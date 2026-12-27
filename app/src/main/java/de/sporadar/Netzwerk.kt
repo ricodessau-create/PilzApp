@@ -576,7 +576,8 @@ object Gbif {
                 "&decimalLongitude=$west,$ost" +
                 "&has_coordinate=true" +
                 "&has_geospatial_issue=false" +
-                "&occurrence_status=present"
+                "&occurrence_status=present" +
+                (if (ab != null) "&eventDate=$ab,${LocalDate.now()}" else "")
 
         val result =
             holeJson(url)
@@ -672,15 +673,8 @@ object Gbif {
                 continue
             }
 
-            val basis =
-                occurrence.text(
-                    "basisOfRecord"
-                )
-
-            val qualitaet =
-                occurrence.text(
-                    "occurrenceStatus"
-                )
+            val unsicherheit =
+                occurrence.optDouble("coordinateUncertaintyInMeters", 0.0)
 
             liste += Fund(
                 id =
@@ -691,13 +685,10 @@ object Gbif {
                 datum = datum,
                 fotoUrl = null,
                 fotoCredit = null,
-                bestaetigt =
-                    basis != null,
+                bestaetigt = false,
                 ungenau =
-                    occurrence.optBoolean(
-                        "hasGeospatialIssue",
-                        false
-                    ),
+                    unsicherheit > 1000.0 ||
+                        occurrence.text("informationWithheld") != null,
                 quelle = "GBIF"
             )
         }
@@ -752,6 +743,16 @@ object OpenMeteo {
         }
     }
 
+    private fun ohneHeute(
+        werte: org.json.JSONArray
+    ): org.json.JSONArray {
+        val ergebnis = org.json.JSONArray()
+        for (i in 0 until werte.length() - 1) {
+            ergebnis.put(werte.opt(i))
+        }
+        return ergebnis
+    }
+
     suspend fun hole(
         lat: Double,
         lng: Double
@@ -770,14 +771,10 @@ object OpenMeteo {
                 .getJSONObject("daily")
 
         val regen =
-            d.getJSONArray(
-                "precipitation_sum"
-            )
+            ohneHeute(d.getJSONArray("precipitation_sum"))
 
         val temp =
-            d.getJSONArray(
-                "temperature_2m_mean"
-            )
+            ohneHeute(d.getJSONArray("temperature_2m_mean"))
 
         var regen14 = 0.0
 

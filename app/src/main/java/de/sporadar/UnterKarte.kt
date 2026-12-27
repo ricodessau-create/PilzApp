@@ -376,7 +376,7 @@ fun UebersichtInhalt(
         )
 
         Text(
-            "Funde: iNaturalist (Community-Beobachtungen) · " +
+            "Funde: iNaturalist und GBIF · " +
                 "Wetter: Open-Meteo",
             color = Farben.SchriftGedimmt,
             fontSize = 10.sp
@@ -443,6 +443,8 @@ fun FundInhalt(
     val statusText =
         if (fund.bestaetigt) {
             "✅ Bestimmung von der Community bestätigt"
+        } else if (fund.quelle == "GBIF") {
+            "⚠️ Nachweis aus GBIF, Bestimmung hier nicht geprüft"
         } else {
             "⚠️ Bestimmung noch nicht bestätigt, kann falsch sein"
         }
@@ -514,7 +516,7 @@ fun FundInhalt(
 
         if (distanz != null) {
             Text(
-                "📍 $distanz",
+                if (fund.ungenau) "📍 ungefähr $distanz" else "📍 $distanz",
                 color = Farben.Moos,
                 fontWeight = FontWeight.Bold,
                 fontSize = 13.sp
@@ -533,7 +535,7 @@ fun FundInhalt(
 
         if (fund.ungenau) {
             Text(
-                "📍 Ort ist vom Melder absichtlich ungenau",
+                "Der Fundort ist nur ungenau angegeben",
                 color = Farben.SchriftGedimmt,
                 fontSize = 12.sp
             )
