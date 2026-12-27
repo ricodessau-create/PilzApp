@@ -1,5 +1,7 @@
 package de.sporadar
 
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
@@ -182,6 +184,7 @@ fun PilzClusterIcon(
     ) {
         Text(
             text = anzahl.toString(),
+            color = Farben.Wald,
             fontSize = 17.sp
         )
     }
@@ -223,7 +226,7 @@ fun FotoHilfe(
                     Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "📷 Foto-Hilfe",
+                    text = "Foto-Hilfe",
                     color = Farben.Schrift,
                     fontSize = 20.sp
                 )
@@ -418,12 +421,12 @@ fun SporadarScreen(
                 standortHinweis =
                     "Standort nicht gefunden. " +
                         "Schalte den Standort am Handy ein " +
-                        "und tippe auf 📍."
+                        "und tippe auf den Standort-Knopf."
             }
         } else {
             standortHinweis =
                 "Standortfreigabe fehlt. " +
-                    "Tippe auf 📍, um sie zu erteilen."
+                    "Tippe auf den Standort-Knopf, um sie zu erteilen."
         }
     }
 
@@ -670,10 +673,12 @@ fun SporadarScreen(
                         contentAlignment =
                             Alignment.Center
                     ) {
-                        Text(
-                            text = "📷",
-                            fontSize = 22.sp
-                        )
+                        Icon(
+    painter = painterResource(R.drawable.ic_kamera),
+    contentDescription = "Foto auswählen",
+    tint = Farben.Wald,
+    modifier = Modifier.size(24.dp)
+)
                     }
                 }
 
@@ -727,10 +732,12 @@ fun SporadarScreen(
                     contentAlignment =
                         Alignment.Center
                 ) {
-                    Text(
-                        text = "📍",
-                        fontSize = 22.sp
-                    )
+                    Icon(
+    painter = painterResource(R.drawable.ic_standort),
+    contentDescription = "Mein Standort",
+    tint = Farben.Wald,
+    modifier = Modifier.size(24.dp)
+)
                 }
             }
 

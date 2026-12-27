@@ -292,7 +292,7 @@ fun UebersichtInhalt(
                     Arrangement.SpaceBetween
             ) {
                 Text(
-                    "🍄 Pilz-Wetter",
+                    "Pilz-Wetter",
                     color = Farben.Schrift,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
@@ -516,7 +516,7 @@ fun FundInhalt(
 
         if (distanz != null) {
             Text(
-                if (fund.ungenau) "📍 ungefähr $distanz" else "📍 $distanz",
+                if (fund.ungenau) "Ungefähr $distanz" else distanz,
                 color = Farben.Moos,
                 fontWeight = FontWeight.Bold,
                 fontSize = 13.sp
@@ -526,7 +526,7 @@ fun FundInhalt(
         Text(
             statusText,
             color = if (fund.bestaetigt) {
-                Farben.Moos
+                Farben.Erfolg
             } else {
                 Farben.Amber
             },
@@ -595,7 +595,7 @@ fun FundInhalt(
                     color = Farben.Wald
                 ) {
                     Text(
-                        "🌲 " + u,
+                        u,
                         color = Farben.Schrift,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(

@@ -1,5 +1,7 @@
 package de.sporadar
 
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -87,9 +89,10 @@ fun KopfBereich(
             Modifier.padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                "🍄",
-                fontSize = 30.sp
+            androidx.compose.foundation.Image(
+                painter = painterResource(R.drawable.ic_launcher_foreground),
+                contentDescription = null,
+                modifier = Modifier.size(52.dp)
             )
 
             Spacer(
@@ -134,10 +137,12 @@ fun KopfBereich(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    "🔎",
-                    fontSize = 17.sp
-                )
+                Icon(
+    painter = painterResource(R.drawable.ic_suche),
+    contentDescription = null,
+    tint = Farben.Cyan,
+    modifier = Modifier.size(18.dp)
+)
 
                 Spacer(
                     Modifier.width(10.dp)
@@ -283,8 +288,8 @@ fun KopfBereich(
                     colors = FilterChipDefaults.filterChipColors(
                         containerColor = Farben.Karte,
                         labelColor = Farben.SchriftGedimmt,
-                        selectedContainerColor = Farben.Amber,
-                        selectedLabelColor = Farben.Wald
+                        selectedContainerColor = Farben.Violett,
+                        selectedLabelColor = Color.White
                     )
                 )
             }
